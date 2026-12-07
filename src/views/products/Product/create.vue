@@ -107,7 +107,31 @@
           </div>
 
           <div class="border-box">
-
+            <div class="col-md-12 mb-3">
+              <label class="form-label">اسلاگ محصول</label>
+              <input v-model="form.slug" type="text" class="form-control" />
+              <span v-if="errors.step1.slug" class="text-danger">{{ errors.step1.slug[0] }}</span>
+            </div>
+            <div class="col-md-12 mb-3">
+              <label class="form-label">آستانه کم بود موجودی</label>
+              <input v-model="form.low_stock_threshold" type="text" class="form-control" />
+              <span v-if="errors.step1.low_stock_threshold" class="text-danger">{{
+                errors.step1.low_stock_threshold[0] }}</span>
+            </div>
+            <b-col cols="12">
+              <b-form-group>
+                <b-form-checkbox id="is_trend" v-model="form.is_trend" :true-value="1" :false-value="0">
+                  نمایش در لیست ترند
+                </b-form-checkbox>
+              </b-form-group>
+            </b-col>
+            <b-col cols="12">
+              <b-form-group>
+                <b-form-checkbox id="status" v-model="form.is_rechargeable" :true-value="1" :false-value="0">
+                  نمایش در لیست شارژ مجدد
+                </b-form-checkbox>
+              </b-form-group>
+            </b-col>
             <div class="col-md-12 mb-3">
               <label class="form-label">تصویر اصلی</label>
               <VueFileAgent :raw-model-value="oldMainImage" @select="imageLoaded" @beforedelete="imageRemoved"
@@ -367,7 +391,11 @@ const form = ref({
   discount_type: '',
   barcode: '',
   sku: '',
+  is_trend: false,
+  is_rechargeable: false,
   stock: '',
+  low_stock_threshold: '',
+  slug: '',
   price: '',
   video: '',
 })
@@ -631,7 +659,15 @@ async function saveStep1() {
         // اگه تغییری نکرده، چیزی ارسال نمی‌شه
         return
       }
+      if (key == 'is_rechargeable') {
+        formData.append('is_rechargeable', Number(form.value.is_rechargeable))
 
+        return
+      }
+      if (key == 'is_trend') {
+        formData.append('is_trend', Number(form.value.is_trend))
+        return
+      }
       const value = form.value[key]
       formData.append(key, value === null || value === undefined ? '' : value)
     })
