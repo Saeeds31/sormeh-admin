@@ -131,7 +131,7 @@
                 <div class="col-md-12 mb-3">
                   <label class="form-label">تصویر اصلی</label>
                   <VueFileAgent :raw-model-value="oldMainImage" @select="imageLoaded" @beforedelete="mainImageRemoved"
-                    :maxFiles="1" accept=".jpg,.png" theme="grid" deletable sortable />
+                    :maxFiles="1" accept=".jpg,.png,.webp" theme="grid" deletable sortable />
                   <span v-if="errors.step1.main_image" class="text-danger">{{ errors.step1.main_image[0] }}</span>
                 </div>
                 <div class="col-md-12 mb-3">
@@ -296,7 +296,7 @@
         </form>
 
         <div class="d-flex gap-2 mt-3">
-          <button class="btn btn-primary" @click="saveStep2" :disabled="!variantCombinations.length || loading">
+          <button class="btn btn-primary" @click="saveStep2" :disabled="loading">
             <span v-if="loading" class="spinner-border spinner-border-sm me-1"></span>
             <i v-else class="bi bi-save2"></i>
             <span class="mx-1">ذخیره مرحله دوم</span>
@@ -373,7 +373,7 @@ const steps = ref([
 const form = ref({
   title: '',
   slug: '',
-  low_stock_threshold:'',
+  low_stock_threshold: '',
   images: [],
   description: '',
   categories: [],
@@ -686,14 +686,17 @@ function imagesLoaded(files) {
   form.value.images = files.map((f) => f.file)
 }
 function imageDeleted(fileRecord, removeFn) {
+  let adddress = 'https://api.sormeh-online.com/storage_public/'
+  let finded = product.value.images.find((img) => adddress + img.path == fileRecord.urlValue)
   // اگه عکس از تصاویر قدیمی (دارای id) بود، برای حذف سمت سرور علامت بزن
-  if (fileRecord.id) {
-    deletedImages.value.push(fileRecord.id)
+  if (finded) {
+    deletedImages.value.push(finded.id)
   } else {
     // عکس تازه‌آپلودشده‌ای که هنوز سیو نشده، فقط از لیست ارسال خارج می‌شه
     form.value.images = form.value.images.filter((f) => f !== fileRecord.file)
   }
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
 
 // آپلودر تصویر اصلی (تکی)
@@ -717,7 +720,8 @@ function onMainVideoChange() {
 function mainVideoRemoved(_, removeFn) {
   mainVideoChanged.value = true
   form.value.video = ''
-  removeFn()
+  if (removeFn)
+    removeFn()
 }
 
 async function saveStep1() {
@@ -798,19 +802,7 @@ async function saveStep1() {
 
 async function saveStep2() {
   errors.value.step2 = {}
-
-  if (!variantCombinations.value.length) {
-    toast.warning('هیچ تنوعی برای ذخیره وجود ندارد')
-    return
-  }
-
   const validVariants = variantCombinations.value.filter((v) => v.values && v.values.length > 0)
-
-  if (!validVariants.length) {
-    toast.warning('هیچ ترکیب معتبری برای ذخیره وجود ندارد')
-    return
-  }
-
   const formData = new FormData()
   formData.append('product_id', product.value.id)
 
