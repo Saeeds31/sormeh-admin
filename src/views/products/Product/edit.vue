@@ -103,11 +103,7 @@
               </div>
 
               <div class="border-box">
-                <div class="col-md-12 mb-3">
-                  <label class="form-label">اسلاگ محصول</label>
-                  <input v-model="form.slug" type="text" class="form-control" />
-                  <span v-if="errors.step1.slug" class="text-danger">{{ errors.step1.slug[0] }}</span>
-                </div>
+                <sluger v-model="form.slug" label="اسلاگ محصول" :error="errors.step1.slug" />
                 <div class="col-md-12 mb-3">
                   <label class="form-label">آستانه کم بود موجودی</label>
                   <input v-model="form.low_stock_threshold" type="text" class="form-control" />
@@ -346,6 +342,7 @@ import { ref, reactive, watch, onMounted, computed } from 'vue'
 import Treeselect from 'vue3-treeselect'
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import Editor from '@/components/shared/Editor.vue'
+import sluger from '@/components/shared/sluger.vue'
 import { toast } from 'vue3-toastify'
 import axios from 'axios'
 import { useRoute } from 'vue-router'
@@ -395,26 +392,7 @@ const form = ref({
   price: '',
   video: '',
 })
-watch(
-  () => form.value.slug,
-  (neValue) => {
-    const sanitized = sanitizeSlug(neValue);
-    if (neValue !== sanitized) {
-      form.value.slug = sanitized;
-    }
-  },
-  { deep: true }
-)
-function sanitizeSlug(value) {
-  if (!value) return '';
-  return value
-    .trim()                                // حذف فاصله اول و آخر
-    .toLowerCase()                         // حروف کوچک
-    .replace(/[\s_]+/g, '-')               // فاصله و _ به -
-    .replace(/[^a-z0-9\u0600-\u06FF-]/g, '') // فقط حروف، عدد، خط تیره و کاراکترهای فارسی
-    .replace(/-+/g, '-')                   // چند خط تیره پشت سر هم => یکی
-    .replace(/^-+|-+$/g, '');              // حذف - از اول و آخر
-}
+
 
 const errors = ref({ step1: {}, step2: {}, step3: {} })
 

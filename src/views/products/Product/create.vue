@@ -107,11 +107,7 @@
           </div>
 
           <div class="border-box">
-            <div class="col-md-12 mb-3">
-              <label class="form-label">اسلاگ محصول</label>
-              <input v-model="form.slug" type="text" class="form-control" />
-              <span v-if="errors.step1.slug" class="text-danger">{{ errors.step1.slug[0] }}</span>
-            </div>
+            <sluger v-model="form.slug" label="اسلاگ محصول" :error="errors.step1.slug" />
             <div class="col-md-12 mb-3">
               <label class="form-label">آستانه کم بود موجودی</label>
               <input v-model="form.low_stock_threshold" type="text" class="form-control" />
@@ -352,6 +348,7 @@ import { ref, watch, onMounted, onBeforeUnmount, reactive, nextTick, computed } 
 import Treeselect from 'vue3-treeselect'
 import 'vue3-treeselect/dist/vue3-treeselect.css'
 import Editor from '@/components/shared/Editor.vue'
+import sluger from '@/components/shared/sluger.vue'
 import axios from 'axios'
 import { toast } from 'vue3-toastify'
 import 'vue3-toastify/dist/index.css'
