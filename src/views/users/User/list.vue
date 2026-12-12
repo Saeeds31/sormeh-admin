@@ -3,7 +3,8 @@
         <!-- Header -->
         <div class="card mb-2 header-card">
             <div class="card-header">
-                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-3">
+                <div
+                    class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2 mb-3">
                     <h3 class="mb-0 page-title">
                         <i class="bi bi-people-fill"></i>
                         <span>مدیریت کاربران</span>
@@ -15,13 +16,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <input
-                    v-model="filters.search"
-                    @input="onSearchInput"
-                    type="text"
-                    class="form-control search-input"
-                    placeholder="جستجو بر اساس نام یا موبایل"
-                />
+                <input v-model="filters.search" @input="onSearchInput" type="text" class="form-control search-input"
+                    placeholder="جستجو بر اساس نام یا موبایل" />
             </div>
         </div>
 
@@ -53,14 +49,15 @@
                                     <td>{{ user.full_name }}</td>
                                     <td>{{ user.mobile }}</td>
                                     <td>{{ user.national_code ?? '-' }}</td>
-                                    <td>{{ user.birth_date ?? '-' }}</td>
+                                    <td>{{ user.birth_date ? new Date(user.birth_date).toLocaleDateString('fa') ? '-' }}</td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             <button class="btn btn-sm beauty-btn" @click="openBeautyModal(user)">
                                                 <i class="bi bi-stars"></i>
                                                 <span>پروفایل زیبایی</span>
                                             </button>
-                                            <router-link :to="`/users/${user.id}/addresses`" class="btn btn-sm btn-success">
+                                            <router-link :to="`/users/${user.id}/addresses`"
+                                                class="btn btn-sm btn-success">
                                                 <i class="bi bi-house"></i>
                                                 <span>آدرس ها</span>
                                             </router-link>
@@ -81,11 +78,7 @@
 
                     <!-- ===== نمایش کارتی در موبایل ===== -->
                     <div class="d-md-none user-cards">
-                        <div
-                            v-for="user in users.data"
-                            :key="user.id"
-                            class="user-card"
-                        >
+                        <div v-for="user in users.data" :key="user.id" class="user-card">
                             <div class="user-card-header">
                                 <div class="user-id-badge">#{{ user.id }}</div>
                                 <div class="user-name">{{ user.full_name }}</div>
@@ -105,7 +98,7 @@
                                 <div class="user-info-row">
                                     <i class="bi bi-calendar"></i>
                                     <span class="info-label">تاریخ تولد:</span>
-                                    <span class="info-value">{{ user.birth_date ?? '-' }}</span>
+                                    <span class="info-value">{{ user.birth_date ?new Date(user.birth_date).toLocaleDateString('fa')? '-' }}</span>
                                 </div>
                             </div>
 
@@ -114,7 +107,8 @@
                                     <i class="bi bi-stars"></i>
                                     <span>زیبایی</span>
                                 </button>
-                                <router-link :to="`/users/${user.id}/addresses`" class="btn btn-sm btn-success flex-fill">
+                                <router-link :to="`/users/${user.id}/addresses`"
+                                    class="btn btn-sm btn-success flex-fill">
                                     <i class="bi bi-house"></i>
                                     <span>آدرس‌ها</span>
                                 </router-link>
@@ -137,26 +131,15 @@
                     </div>
 
                     <!-- Pagination -->
-                    <b-pagination
-                        v-model="currentPage"
-                        :total-rows="users.total"
-                        v-if="users.last_page != 1"
-                        :per-page="users.per_page"
-                        @Update:modelValue="changePage"
-                        align="center"
-                        class="mt-3 pagination-responsive"
-                    ></b-pagination>
+                    <b-pagination v-model="currentPage" :total-rows="users.total" v-if="users.last_page != 1"
+                        :per-page="users.per_page" @Update:modelValue="changePage" align="center"
+                        class="mt-3 pagination-responsive"></b-pagination>
                 </div>
             </div>
         </div>
 
         <!-- ===== مودال پروفایل زیبایی ===== -->
-        <Modal
-            v-if="beautyModal.show"
-            title="پروفایل زیبایی کاربر"
-            @closeModal="closeBeautyModal"
-            hide-footer
-        >
+        <Modal v-if="beautyModal.show" title="پروفایل زیبایی کاربر" @closeModal="closeBeautyModal" hide-footer>
             <div v-if="beautyModal.user" class="mb-3">
                 <strong>{{ beautyModal.user.full_name ?? 'بدون نام' }}</strong>
                 <span class="text-muted d-block small">{{ beautyModal.user.mobile }}</span>
