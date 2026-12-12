@@ -49,7 +49,7 @@
                                     <td>{{ user.full_name }}</td>
                                     <td>{{ user.mobile }}</td>
                                     <td>{{ user.national_code ?? '-' }}</td>
-                                    <td>{{ user.birth_date ? new Date(user.birth_date).toLocaleDateString('fa') ? '-' }}</td>
+                                    <td>{{ user.birth_date ? new Date(user.birth_date).toLocaleDateString('fa'): '-' }}</td>
                                     <td>
                                         <div class="d-flex flex-wrap gap-1">
                                             <button class="btn btn-sm beauty-btn" @click="openBeautyModal(user)">
@@ -98,7 +98,7 @@
                                 <div class="user-info-row">
                                     <i class="bi bi-calendar"></i>
                                     <span class="info-label">تاریخ تولد:</span>
-                                    <span class="info-value">{{ user.birth_date ?new Date(user.birth_date).toLocaleDateString('fa')? '-' }}</span>
+                                    <span class="info-value">{{ user.birth_date ?new Date(user.birth_date).toLocaleDateString('fa'): '-' }}</span>
                                 </div>
                             </div>
 
