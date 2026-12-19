@@ -42,7 +42,7 @@
                                     <th>تاریخ تولد</th>
                                     <th>عملیات</th>
                                 </tr>
-                            </thead>
+                            </thead>npm ru
                             <tbody>
                                 <tr v-for="user in users.data" :key="user.id">
                                     <td>{{ user.id }}</td>

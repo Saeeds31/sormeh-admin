@@ -368,6 +368,8 @@ function findGateWayName(gateway_transactions) {
   let names = {
     parsian: 'پارسیان',
     zarinpal: 'زرین پال',
+    zibal: 'زرین پال',
+    torobpay: 'زرین پال',
   }
   let finded = gateway_transactions.find(i => i.status == "paid")
   if (finded)

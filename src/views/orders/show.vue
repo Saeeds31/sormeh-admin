@@ -625,6 +625,8 @@ import Modal from '@/components/shared/modal.vue'
 function findGateWayName(gateway_transactions) {
   let names = {
     parsian: 'پارسیان',
+    zibal: 'زرین پال',
+    torobpay: 'ترب پی',
     zarinpal: 'زرین پال',
   }
   let finded = gateway_transactions.find(i => i.status == "paid")

@@ -414,8 +414,10 @@ const paymentMethodText = (method) => {
 };
 function findGateWayName(gateway_transactions) {
   let names = {
+    torobpay: 'ترب پی',
     parsian: 'پارسیان',
     zarinpal: 'زرین پال',
+    zibal: 'زرین پال',
   }
   if (gateway_transactions.length == 1)
     return names[gateway_transactions[0].gateway]
