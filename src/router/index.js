@@ -88,17 +88,23 @@ const routes = [
     name: "club-users",
     component: () => import("@/views/club/users.vue"),
   },
-  
+
   {
     path: "/club/settings",
     name: "club-settings",
     component: () => import("@/views/club/settings.vue"),
   },
-  
+
   {
     path: "/club/users/:id",
     name: "club-users-detail",
     component: () => import("@/views/club/userDetail.vue"),
+  },
+
+  {
+    path: "/products/quick-create",
+    name: "product-quick-create",
+    component: () => import("@/views/products/Product/QuickProductCreate.vue"),
   },
   {
     path: "/products/low-stock",
