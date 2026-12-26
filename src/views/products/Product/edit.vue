@@ -44,11 +44,26 @@
                 <div class="col-md-6 mb-3">
                   <label class="form-label">
                     قیمت
-                    <span v-if="form.price">{{ Number(form.price).toLocaleString('fa-IR') }}</span>
-                    (تومان)
+                    <span v-if="!form.price_is_usd && form.price">{{ Number(form.price).toLocaleString('fa-IR') }}
+                      (تومان)</span>
+                    <span v-if="form.price_is_usd && form.price_usd">{{ Number(form.price_usd).toLocaleString('fa-IR')
+                    }}
+                      (دلار)</span>
                   </label>
-                  <input v-model="form.price" type="number" class="form-control" />
+
+
+
+                  <input v-if="!form.price_is_usd" v-model="form.price" type="number" class="form-control"
+                    placeholder="قیمت به تومان" />
+                  <input v-else v-model="form.price_usd" type="number" class="form-control"
+                    placeholder="قیمت به دلار" />
+
                   <span v-if="errors.step1.price" class="text-danger">{{ errors.step1.price[0] }}</span>
+                  <span v-if="errors.step1.price_usd" class="text-danger">{{ errors.step1.price_usd[0] }}</span>
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="price_is_usd" v-model="form.price_is_usd" />
+                    <label class="form-check-label" for="price_is_usd">قیمت‌گذاری بر حسب دلار</label>
+                  </div>
                 </div>
 
                 <!-- دسته‌بندی‌ها -->
@@ -245,7 +260,8 @@
                     {{ attrName(attributeId) }}
                   </th>
                   <th>SKU</th>
-                  <th>قیمت</th>
+                  <th>{{ form.price_is_usd ? 'قیمت (دلار)' : 'قیمت (تومان)' }}</th>
+
                   <th>موجودی</th>
                   <th>تخفیف</th>
                   <th>زمان تخفیف</th>
@@ -257,7 +273,10 @@
                     {{ AV ? AV.value : '' }}
                   </td>
                   <td><input v-model="variant.sku" class="form-control" /></td>
-                  <td><input v-model="variant.price" type="number" class="form-control" /></td>
+                  <td>
+                    <input v-if="!form.price_is_usd" v-model="variant.price" type="number" class="form-control" />
+                    <input v-else v-model="variant.price_usd" type="number" class="form-control" />
+                  </td>
                   <td><input v-model="variant.stock" type="number" class="form-control" /></td>
                   <td>
                     <div class="col-md-12 mb-3">
@@ -390,6 +409,8 @@ const form = ref({
   sku: '',
   stock: '',
   price: '',
+  price_is_usd: false,
+  price_usd: '',
   video: '',
 })
 
@@ -471,6 +492,7 @@ function generateCombinations() {
           discount_end_at: '',
           discount_type: '',
           price: '',
+          price_usd: '',
           stock: '',
           values: values.map((v) => ({ id: v.id, value: v.value })),
         }
@@ -562,6 +584,8 @@ async function loadProduct() {
     sku: product.value.sku,
     stock: product.value.stock,
     price: product.value.price,
+    price_is_usd: Boolean(product.value.price_is_usd),
+    price_usd: product.value.price_usd ?? '',
   })
 
   backupImages.value = product.value.images ?? []
@@ -627,6 +651,7 @@ async function loadProduct() {
 
       variantCombinations.value.push({
         price: v.price,
+        price_usd: v.price_usd ?? '',
         uid,
         id: v.id,
         sku: v.sku,
@@ -712,7 +737,23 @@ async function saveStep1() {
     Object.keys(form.value).forEach((key) => {
       if (key === 'images') return // جدا مدیریت می‌شه
       if (key === 'categories') return // جدا مدیریت می‌شه
-
+      if (key === 'price') {
+        if (!form.value.price_is_usd) {
+          formData.append('price', form.value.price ?? '');
+        }
+        // اگه دلاریه، price رو نفرست
+        return;
+      }
+      if (key === 'price_usd') {
+        if (form.value.price_is_usd) {
+          formData.append('price_usd', form.value.price_usd ?? '');
+        }
+        return;
+      }
+      if (key === 'price_is_usd') {
+        formData.append('price_is_usd', form.value.price_is_usd ? 1 : 0);
+        return;
+      }
       if (key === 'video') {
         if (mainVideoChanged.value) {
           // کاربر فایل جدید گذاشته یا حذف کرده؛ اگه خالیه یعنی حذف شده
@@ -787,12 +828,17 @@ async function saveStep2() {
   validVariants.forEach((v, index) => {
     formData.append(`variants[${index}][id]`, v.id || '')
     formData.append(`variants[${index}][sku]`, v.sku || '')
-    formData.append(`variants[${index}][price]`, v.price || 0)
     formData.append(`variants[${index}][stock]`, v.stock ?? 0)
     formData.append(`variants[${index}][discount_value]`, v.discount_value ?? 0)
     formData.append(`variants[${index}][discount_start_at]`, v.discount_start_at ?? '')
     formData.append(`variants[${index}][discount_end_at]`, v.discount_end_at ?? '')
     formData.append(`variants[${index}][discount_type]`, v.discount_type ?? "")
+    if (form.value.price_is_usd) {
+      formData.append(`variants[${index}][price_usd]`, v.price_usd ?? 0)
+    } else {
+      formData.append(`variants[${index}][price]`, v.price ?? 0)
+    }
+
     v.values.forEach((AV) => {
       if (AV && AV.id) formData.append(`variants[${index}][values][]`, AV.id)
     })
