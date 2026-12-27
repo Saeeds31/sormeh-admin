@@ -4,7 +4,8 @@
     <!-- هدر -->
     <div class="card mb-2 header-card">
       <div class="card-header">
-        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
+        <div
+          class="d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-2">
           <h3 class="mb-0 page-title">
             <i class="bi bi-sliders"></i>
             <span>مدیریت اسلایدرها</span>
@@ -40,6 +41,7 @@
                     <th>عنوان</th>
                     <th class="text-center">نوع</th>
                     <th class="text-center">تصویر</th>
+                    <th class="text-center">وضعیت</th>
                     <th class="text-center">عملیات</th>
                   </tr>
                 </thead>
@@ -47,21 +49,19 @@
                   <tr v-for="slider in sliders" :key="slider.id">
                     <td class="slider-title">{{ slider.title }}</td>
                     <td class="text-center">
-                      <span
-                        class="type-badge"
-                        :class="slider.type == 'desktop' ? 'type-desktop' : 'type-mobile'"
-                      >
+                      <span class="type-badge" :class="slider.type == 'desktop' ? 'type-desktop' : 'type-mobile'">
                         <i class="bi" :class="slider.type == 'desktop' ? 'bi-display' : 'bi-phone'"></i>
                         {{ slider.type == "desktop" ? "دسکتاپ" : "موبایل" }}
                       </span>
                     </td>
                     <td class="text-center">
-                      <img
-                        v-if="slider.image"
-                        :src="slider.image"
-                        alt=""
-                        class="slider-thumb"
-                      >
+                      <img v-if="slider.image" :src="slider.image" alt="" class="slider-thumb">
+                    </td>
+                    <td class="text-center">
+                      <span class="status-badge" :class="slider.status ? 'status-active' : 'status-inactive'">
+                        <i class="bi" :class="slider.status ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                        {{ slider.status ? 'فعال' : 'غیرفعال' }}
+                      </span>
                     </td>
                     <td>
                       <div class="d-flex flex-wrap gap-1 justify-content-center">
@@ -82,32 +82,23 @@
 
             <!-- ===== کارت موبایل ===== -->
             <div class="d-md-none slider-cards">
-              <div
-                v-for="slider in sliders"
-                :key="slider.id"
-                class="slider-card"
-              >
+              <div v-for="slider in sliders" :key="slider.id" class="slider-card">
                 <!-- تصویر اسلایدر -->
                 <div class="slider-image-wrapper">
-                  <img
-                    v-if="slider.image"
-                    :src="slider.image"
-                    alt=""
-                    class="slider-image"
-                  >
+                  <img v-if="slider.image" :src="slider.image" alt="" class="slider-image">
                   <div v-else class="slider-no-image">
                     <i class="bi bi-image"></i>
                   </div>
                   <!-- بج نوع روی تصویر -->
-                  <span
-                    class="type-badge-overlay"
-                    :class="slider.type == 'desktop' ? 'type-desktop' : 'type-mobile'"
-                  >
+                  <span class="type-badge-overlay" :class="slider.type == 'desktop' ? 'type-desktop' : 'type-mobile'">
                     <i class="bi" :class="slider.type == 'desktop' ? 'bi-display' : 'bi-phone'"></i>
                     {{ slider.type == "desktop" ? "دسکتاپ" : "موبایل" }}
                   </span>
                 </div>
-
+                <span class="status-badge-sm" :class="slider.status ? 'status-active' : 'status-inactive'">
+                  <i class="bi" :class="slider.status ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+                  {{ slider.status ? 'فعال' : 'غیرفعال' }}
+                </span>
                 <!-- عنوان -->
                 <div class="slider-card-body">
                   <div class="slider-name">{{ slider.title }}</div>
@@ -151,7 +142,7 @@ const fetchData = async (url = currentUrl) => {
   loading.value = true;
   try {
     const { data } = await axios.get(url, { params: filters.value });
-    sliders.value = data.data.map(slide => ({ id: slide.id, title: slide.title, type: slide.type, image: baseImageAddress + slide.image, }));
+    sliders.value = data.data.map(slide => ({ id: slide.id, status: slide.status, title: slide.title, type: slide.type, image: baseImageAddress + slide.image, }));
   } finally {
     loading.value = false;
   }
@@ -404,6 +395,48 @@ onMounted(() => {
     font-size: 0.65rem;
     padding: 2px 8px;
   }
+}
+
+/* بج وضعیت */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.status-active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status-inactive {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.status-badge-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.status-badge-sm.status-active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status-badge-sm.status-inactive {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 /* ========================================= */

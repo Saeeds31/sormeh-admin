@@ -53,7 +53,16 @@
         <input v-model="form.button_text" type="text" class="form-control" maxlength="100" />
         <small v-if="errors.button_text" class="text-danger">{{ errors.button_text[0] }}</small>
       </div>
+      <b-col cols="12" md="6">
+        <b-form-group label="وضعیت" label-for="status">
+          <b-form-checkbox id="status" v-model="form.status" :state="errors.status ? false : null" :true-value="true"
+            :false-value="false">
+            فعال
 
+          </b-form-checkbox>
+          <small v-if="errors.status" class="text-danger">{{ errors.status[0] }}</small>
+        </b-form-group>
+      </b-col>
       <div class="col-12">
         <button type="submit" class="btn btn-primary" :disabled="loading">
           <i class="bi bi-save2"></i>
@@ -79,6 +88,7 @@ const checkPermission = store.checkPermission;
 const form = ref({
   title: '',
   link: '',
+  status: false,
   description: '',
   image: null,
   type: '',
@@ -97,7 +107,9 @@ const submitForm = async () => {
     loading.value = true
     const formData = new FormData()
     for (let key in form.value) {
-      if (form.value[key]) formData.append(key, form.value[key])
+      if (key == "status")
+        formData.append(key, Number(form.value[key]))
+      else if (form.value[key]) formData.append(key, form.value[key])
     }
     await axios.post('/sliders', formData)
     toast.success('اسلایدر با موفقیت ایجاد شد')
