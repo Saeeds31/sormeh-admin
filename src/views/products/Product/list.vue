@@ -26,7 +26,7 @@
 
       <div class="card-body p-2 p-md-3">
         <form @submit.prevent="getProducts()">
-          <div class="row g-2">
+          <div class="row g-2 align-items-end">
             <div class="col-12 col-sm-6 col-md-4">
               <input v-model="filters.search" type="text" class="form-control search-input"
                 placeholder="جستجو بر اساس نام محصول" />
@@ -47,6 +47,26 @@
             </div>
           </div>
         </form>
+      </div>
+
+      <!-- ===== صفحه‌بندی سریع (جدا از فرم) ===== -->
+      <div class="page-jump-bar" v-if="products.last_page && products.last_page > 1">
+        <div class="page-jump-box">
+          <span class="page-jump-label">
+            <i class="bi bi-layers"></i>
+            پرش به صفحه
+          </span>
+          <input v-model.number="jumpPage" type="number" min="1" :max="products.last_page"
+            class="form-control page-jump-input" placeholder="شماره صفحه" @keyup.enter="goToPage(jumpPage)" />
+          <button type="button" class="btn btn-outline-primary page-jump-btn" @click="goToPage(jumpPage)"
+            :disabled="!jumpPage || jumpPage < 1 || jumpPage > products.last_page">
+            <i class="bi bi-arrow-left-circle"></i>
+            <span>برو</span>
+          </button>
+          <span class="page-jump-total">
+            از {{ products.last_page }} صفحه
+          </span>
+        </div>
       </div>
     </div>
 
@@ -220,6 +240,7 @@ import { useAdmin } from '@/stores/modules/admin';
 const store = useAdmin();
 const checkPermission = store.checkPermission;
 const currentPage = ref(1);
+const jumpPage = ref(null);
 const router = useRouter();
 const route = useRoute();
 const products = ref({ data: [], meta: null });
@@ -245,6 +266,25 @@ function changePage(selectedPage) {
     router.replace({ name: route.name, query: { page: selectedPage } });
     getProducts(`${currentUrl}?page=${selectedPage}`);
   }
+}
+
+function goToPage(page) {
+  const totalPages = products.value.last_page || 1;
+  const target = Number(page);
+
+  if (!target || target < 1 || target > totalPages) {
+    Swal.fire({
+      icon: "warning",
+      title: "شماره صفحه نامعتبر",
+      text: `شماره صفحه باید بین ۱ تا ${totalPages} باشد.`,
+      confirmButtonText: "باشه",
+    });
+    return;
+  }
+
+  currentPage.value = target;
+  router.replace({ name: route.name, query: { page: target } });
+  getProducts(`${currentUrl}?page=${target}`);
 }
 
 const deleteProduct = (id) => {
@@ -319,6 +359,106 @@ onMounted(() => {
   border-radius: 10px;
   padding: 10px 14px;
   border: 1px solid #e0e0e0;
+}
+
+/* ===== نوار صفحه‌بندی سریع (جدا از فرم) ===== */
+.page-jump-bar {
+  margin: 0 12px 12px 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #e9ecef;
+}
+
+.page-jump-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 8px 12px;
+  transition: all 0.2s ease;
+  flex-wrap: wrap;
+}
+
+.page-jump-box:focus-within {
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+  background: #fff;
+}
+
+.page-jump-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #6c757d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.page-jump-label i {
+  color: #6c5ce7;
+  font-size: 0.9rem;
+}
+
+.page-jump-input {
+  width: 110px;
+  border-radius: 8px;
+  padding: 6px 10px;
+  border: 1px solid #e0e0e0;
+  font-size: 0.85rem;
+  text-align: center;
+  font-weight: 600;
+  color: #2d3436;
+  background: #fff;
+}
+
+.page-jump-input:focus {
+  border-color: #6c5ce7;
+  box-shadow: 0 0 0 2px rgba(108, 92, 231, 0.15);
+  outline: none;
+}
+
+.page-jump-input::-webkit-outer-spin-button,
+.page-jump-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.page-jump-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.page-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.page-jump-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-jump-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(108, 92, 231, 0.25);
+}
+
+.page-jump-total {
+  font-size: 0.78rem;
+  color: #6c757d;
+  margin-right: auto;
+  white-space: nowrap;
 }
 
 /* ===== جدول ===== */
@@ -600,6 +740,28 @@ onMounted(() => {
 
   .add-btn {
     width: 100%;
+  }
+
+  /* نوار صفحه‌بندی در موبایل */
+  .page-jump-bar {
+    margin: 0 10px 10px 10px;
+    padding-top: 10px;
+  }
+
+  .page-jump-box {
+    justify-content: space-between;
+    padding: 8px 10px;
+  }
+
+  .page-jump-input {
+    width: 80px;
+  }
+
+  .page-jump-total {
+    width: 100%;
+    text-align: center;
+    margin-right: 0;
+    margin-top: 4px;
   }
 }
 
