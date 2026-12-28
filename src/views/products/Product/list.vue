@@ -111,7 +111,8 @@
                     </div>
                   </td>
                   <td class="product-title">{{ product.title }}</td>
-                  <td class="product-price">{{ product.price }}</td>
+                  <td class="product-price" v-if="product.price_is_usd">{{ product.price_usd }}$</td>
+                  <td class="product-price" v-else>{{ product.price }}</td>
                   <td>{{ product.stock }}</td>
                   <td>
                     <span v-if="product.discount_value" class="discount-badge">
